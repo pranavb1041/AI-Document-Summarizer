@@ -12,7 +12,7 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-UI-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 ![ReportLab](https://img.shields.io/badge/ReportLab-PDF%20Export-2C3E50?style=for-the-badge)
 
-[Overview](#overview--initial-requirements) • [How It Works](#how-it-works-architecture) • [Build Steps](#how-this-project-was-built) • [Screenshots](#screenshots) • [Sample Files](#sample-inputs--exports) • [Local Setup](#quickstart-run-locally) • [Connect](#connect)
+[Overview](#overview--initial-requirements) • [Screenshots](#screenshots) • [Architecture](#how-it-works-architecture) • [Sample Files](#sample-inputs--exports) • [Build Steps](#how-this-project-was-built-step-by-step) • [Tech Stack](#complete-tech-stack) • [Quickstart](#quickstart-run-locally) • [Connect](#connect)
 
 </div>
 
@@ -27,6 +27,22 @@ Reading long reports, policy documents, or quarterly performance PDFs manually i
 * **Zero Hallucination Transparency:** Show the exact retrieved text chunks (`Chunk 1`, `Chunk 2`, etc.) behind every answer so users can verify the AI's response against the source document.
 * **Clean Decoupled Architecture:** Separate the REST API backend (FastAPI) from the interactive frontend (Streamlit) so the API can easily power other apps later.
 * **One-Click Exports:** Allow users to download Q&A responses as structured **JSON** and document summaries as formatted **PDFs**.
+
+---
+
+## Screenshots
+
+| 1. Upload Document & Ask Question | 2. Document Summary |
+| :---: | :---: |
+| ![Upload and Question](assets/01_upload_and_question.png) | ![Document Summary](assets/02_document_summary.png) |
+
+| 3. RAG Q&A Answer | 4. Retrieved Context Chunks |
+| :---: | :---: |
+| ![RAG QA Demo](assets/03_qa_answer_demo.png) | ![Retrieved Context Chunks](assets/04_retrieved_context_chunks.png) |
+
+| 5. FastAPI Swagger Documentation (`/docs`) |
+| :---: |
+| ![FastAPI Docs](assets/05_fastapi_docs.png) |
 
 ---
 
@@ -57,6 +73,16 @@ flowchart LR
 
 ---
 
+## Sample Inputs & Exports
+
+Click any file below to inspect the real input report and generated outputs in the [`samples/`](samples/) folder:
+
+* **Sample Input Report:** [`Q1-2020-Quarterly-Performance-Report.pdf`](samples/Q1-2020-Quarterly-Performance-Report.pdf)
+* **Generated Summary (PDF):** [`document_summary.pdf`](samples/document_summary.pdf)
+* **Generated Q&A Output (JSON):** [`qa_result.json`](samples/qa_result.json)
+
+---
+
 ## How This Project Was Built (Step-by-Step)
 
 1. **Environment & Project Structure Setup:** Created a clean Python 3.12 virtual environment (`venv`), configured `.gitignore` and `.env.example` to keep API keys and cached files out of GitHub, and organized the backend into `app/core/` and `app/models/`.
@@ -66,32 +92,6 @@ flowchart LR
 5. **Gemini LLM Integration:** Connected retrieved FAISS context chunks to **Google Gemini** to generate accurate, grounded answers and concise summaries.
 6. **Streamlit UI & Export Integration:** Built a two-tab web interface featuring document indexing status, expandable retrieved context chunks, and instant **JSON** and **PDF** download buttons.
 7. **End-to-End Testing & Documentation:** Tested the full pipeline with a real report (`Q1-2020-Quarterly-Performance-Report.pdf`), exported sample outputs, captured full UI/API screenshots, and structured the repository cleanly into `app/`, `assets/`, and `samples/`.
-
----
-
-## Screenshots
-
-| 1. Upload Document & Ask Question | 2. Document Summary |
-| :---: | :---: |
-| ![Upload and Question](assets/01_upload_and_question.png) | ![Document Summary](assets/02_document_summary.png) |
-
-| 3. RAG Q&A Answer | 4. Retrieved Context Chunks |
-| :---: | :---: |
-| ![RAG QA Demo](assets/03_qa_answer_demo.png) | ![Retrieved Context Chunks](assets/04_retrieved_context_chunks.png) |
-
-| 5. FastAPI Swagger Documentation (`/docs`) |
-| :---: |
-| ![FastAPI Docs](assets/05_fastapi_docs.png) |
-
----
-
-## Sample Inputs & Exports
-
-Click any file below to inspect the real input report and generated outputs in the [`samples/`](samples/) folder:
-
-* **Sample Input Report:** [`Q1-2020-Quarterly-Performance-Report.pdf`](samples/Q1-2020-Quarterly-Performance-Report.pdf)
-* **Generated Summary (PDF):** [`document_summary.pdf`](samples/document_summary.pdf)
-* **Generated Q&A Output (JSON):** [`qa_result.json`](samples/qa_result.json)
 
 ---
 
@@ -174,6 +174,22 @@ Swagger API docs will be available at **`http://127.0.0.1:8000/docs`**.
 streamlit run streamlit_app.py
 ```
 The web app will open automatically at **`http://localhost:8501`**.
+
+---
+
+## Challenges & What I Learned
+
+* **Local vs. Paid Embeddings:** Switched to `all-MiniLM-L6-v2` (384-dim) locally in FAISS to eliminate external embedding API costs and keep document retrieval fast on CPU.
+* **Hallucination Control:** Exposed the exact FAISS retrieved chunks (`Chunk 1`, `Chunk 2`, etc.) directly inside the Streamlit UI so users can verify Gemini's answers against the source text.
+* **Decoupled Backend:** Separated the FastAPI REST server from the Streamlit frontend so the backend API can easily be reused by other web or mobile clients.
+
+---
+
+## Future Improvements
+
+* Add hybrid search (combining BM25 keyword matching with FAISS vector similarity) for stronger keyword recall.
+* Containerize the FastAPI backend and Streamlit frontend using Docker and `docker-compose` for one-command deployment.
+* Add user authentication and persistent vector storage (e.g., ChromaDB or Pinecone) to support multi-user sessions.
 
 ---
 
