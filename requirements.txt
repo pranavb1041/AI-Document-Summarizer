@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+python-multipart
+pydantic
+google-genai
+sentence-transformers
+faiss-cpu
+pymupdf
+python-docx
+streamlit
+python-dotenv
+numpy
+reportlab
